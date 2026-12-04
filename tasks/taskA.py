@@ -111,7 +111,10 @@ C2_HEADING = 47
 C2_ARM_HEIGHT = 40    # raise the fork this much so the arm doesn't slide
                       # under the lever. 0 = don't raise.
 # Was 400. The drive change above starts the push about 11 mm further back.
-C2_PUSH_MM = 410
+# Was 410 - the push kept going long after the lever was done. 210 is
+# about 2 seconds shorter. It stays SLOW the whole way (C2_PUSH_SPEED):
+# pushing this lever faster can throw pieces off the model.
+C2_PUSH_MM = 210
 # The arm meets the lever about 70 mm in and pushes it the rest of the way,
 # so this is slow on purpose. Trying 150 would save about 1.3 seconds - but
 # test it on its own, it could change how the lever moves.
@@ -119,11 +122,19 @@ C2_PUSH_SPEED = 100
 
 # --- Challenge 3: the long drive ---
 C3_HEADING = 139      # worked at 137 to 141
+# NOTE: these were worked out with the 410 mm challenge 2 push. With the
+# 210 push the robot starts this drive about 20 cm further back (toward
+# where it turned in for challenge 2), so the whole drive runs about 20 cm
+# to the side of where it used to. If challenge 3 or the drive home goes
+# wrong, try C3_HEADING = 128 and C3_DRIVE_MM = 1013 - that ends in the
+# same place as before (it angles across to the old line).
 C3_DRIVE_MM = 1000
 # In 2 of 6 logged runs the robot got knocked 4-10 degrees about 315 mm into
 # this drive, and again near the end. Faster would save time (300 saves
 # about 1.5 seconds) but hits harder - test it on its own.
-C3_DRIVE_SPEED = 200
+# Was 200. The team wanted this long drive home MUCH faster (it takes about
+# 2 s now instead of 5). If it starts missing challenge 3, try 400.
+C3_DRIVE_SPEED = 500
 # False = drive this part without the gyro, like Task A. When the robot
 # touches the model here, the gyro fights to keep its heading and spins a wheel.
 GYRO_FOR_C3 = False
@@ -331,7 +342,8 @@ async def do_long_drive():
         # Raise the lift while driving back.
         await multitask(
             straight_and_watch("C3_drive", C3_DRIVE_MM),
-            lift_to_height(RETURN_LIFT_HEIGHT),
+            # Quicker lift too, so it keeps up with the faster drive.
+            lift_to_height(RETURN_LIFT_HEIGHT, LIFT_FREE_SPEED),
         )
     robot.settings(straight_speed=NORMAL_SPEED)
     headings.check("end", 143)

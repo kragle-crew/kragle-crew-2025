@@ -6,20 +6,23 @@
 # Task A, Task Q = the improved original Task B, Task F = this Task B,
 # Task M = this Task C.
 #
-# It starts like Task Y (start check, gyro, the GREEN/WHITE pattern) with one
-# difference: it does NOT reset the lift. The lift should start at 2000
-# (where Task Y leaves it) with the part on it:
-#   - If the lift was reset earlier in this program (Task Y ran first), it
-#     knows its height, so it lifts to 2000 first - in case it's off.
-#   - If not (the program was just started), its height means nothing yet,
-#     so it doesn't move and we assume it really is at 2000.
+# It starts like Task A (start check, gyro, the GREEN/WHITE pattern) with
+# one difference: it does NOT move the lift at the start - never. The lift
+# must already be at 2000 (where Task A leaves it) with the part on it.
+# Task B just takes the lift's position as 2000. Lifting here can break the
+# robot, so there is no lift move before the run starts.
+#   SAFETY CHECK: if the lift knows its height (it was reset earlier in this
+#   program) and it is NOT up near 2000 - e.g. Task B already ran and reset
+#   the lift on its way home - Task B does NOT run. It beeps and stops, so
+#   it can't drive the lift into the bottom. Run Task A first (or raise the
+#   lift to 2000) and try again.
 #
 # TO CHANGE THE PATH: edit the steps in path() just below the settings.
 # Each step prints a line in the log (AIM for turns, DRIVE + POS for drives),
 # so a logged run shows exactly where it went.
 # POS = mm from the pattern stop (x = right, y = forward), then the heading.
 
-from init import robot, lift
+from init import hub, robot, lift
 from utilities.lift import (lift_to_height, lift_height_is_known,
                             reset_lift_safely)
 from utilities.run_helpers import (wait_for_gyro, check_start_position,
@@ -38,6 +41,9 @@ USE_GYRO = True
 F_SPEED = 300         # mm per second for drives (same as Task Y's fast drives)
 F_TURN_RATE = 120     # degrees per second for turns (same as Task Y)
 F_LIFT_HEIGHT = 2000  # the lift height the part is carried at
+# Safety check at the start: if the lift knows it is lower than this, Task B
+# refuses to run (see the top of the file).
+F_LIFT_MIN_START = 1800
 F_LIFT_SPEED = 600    # lift speed (600 = normal)
 # mm per second for backing away after the first lower, so the part can
 # settle. 30 = 10 cm in about 3.5 seconds.
@@ -45,7 +51,9 @@ F_SETTLE_SPEED = 30
 
 # On the way home: True = reset the lift, False = lift to F_LIFT_HEIGHT
 # (2000) instead, ready to load the part and test again.
-HOME_RESET_LIFT = False
+HOME_RESET_LIFT = True
+# mm/s for the drive home (was F_SPEED, 300).
+HOME_SPEED = 500
 
 
 # ---------------- The path - edit the steps here ----------------
@@ -55,6 +63,7 @@ HOME_RESET_LIFT = False
 #   await drive(300, 150)   ... at 150 mm/s instead of F_SPEED
 #   await lift_to(1500)     move the lift to height 1500 (bigger = higher)
 #   await pause(500)        wait half a second
+#   await turn(0)           re-aim: turn back to the way it SHOULD be facing
 #   await go_home()         drive straight back to the start spot, resetting
 #                           the lift on the way (or lifting to 2000 - see
 #                           HOME_RESET_LIFT)
@@ -66,20 +75,19 @@ HOME_RESET_LIFT = False
 async def path():
     await turn(-10.5)    # face along Task Y's long drive
     await drive(480)     # out - 11 cm short of where Task Y pulls its lever
-    await turn(50)       # right, toward the corner (was 45 - 3 more right)
+    await turn(53)       # right, toward the corner (was 50; taskB-runs-1 run 3
+                         # ended up 4-5 degrees too far left)
     await drive(230)     # into the corner
+    await turn(0)        # re-aim: the end of the drive wanders 0-3 degrees
 
     # The drop:
     await lift_to(1200)  # drop part way
     await drive(-100, F_SETTLE_SPEED)  # back up 10 cm, very slowly so it settles
-    await lift_to(2000)  # lift
-    await drive(100)     # forward 10 cm
-    await lift_to(1300)  # drop part way again
-    await lift_to(1500)  # reset to 2000 so we can try again
+    # (The second lift, drive back in and second drop were taken out.)
 
     # Home:
     await drive(-150)    # back straight out of the corner, the way we came in
-    await go_home()      # straight back to the start (see HOME_RESET_LIFT)
+    await go_home()      # straight back to the start, resetting the lift
 
 
 # ---------------- Step helpers ----------------
@@ -147,7 +155,7 @@ async def go_home():
         lift_move = lift_to_height(F_LIFT_HEIGHT, F_LIFT_SPEED)
     await multitask(
         position.go_to(name, 0, -plan["start_mm"], next_heading=0,
-                       speed=F_SPEED),
+                       speed=HOME_SPEED),
         lift_move,
     )
     plan["heading"] = headings.heading()
@@ -159,17 +167,19 @@ async def run_f():
     robot.settings(straight_speed=F_SPEED, turn_rate=F_TURN_RATE)
     home = robot.distance()
 
-    # Same start as Task Y - but no lift reset, the part is on the lift.
+    # Same start as Task A - but the lift does NOT move: the part is on it.
     if lift_height_is_known():
-        # The lift was reset earlier in this program (e.g. Task Y ran), so
-        # lift_to_height() goes to the right place. Make sure it's at 2000.
-        await lift_to_height(F_LIFT_HEIGHT, F_LIFT_SPEED)
-    else:
-        # The lift doesn't know its height yet - moving it now could jam
-        # it. Leave it where it is, and tell it that's 2000, so later
-        # lift_to() steps work. (Height 2000 = motor angle -2000.)
-        print("lift not reset yet - assuming it is at", F_LIFT_HEIGHT)
-        lift.reset_angle(-F_LIFT_HEIGHT)
+        height = -lift.angle()
+        print("lift is at", round(height))
+        if height < F_LIFT_MIN_START:
+            # The lift is down (e.g. Task B already ran and reset it). The
+            # drop steps below would drive it into the bottom - don't run.
+            print("lift is NOT up - Task B will not run. Run Task A first.")
+            await hub.speaker.beep(frequency=300, duration=800)
+            return
+    # Take where the lift is now as 2000 - WITHOUT moving it - so the drop
+    # steps below are measured from here. (Height 2000 = motor angle -2000.)
+    lift.reset_angle(-F_LIFT_HEIGHT)
     lift.hold()
 
     found = await find_pattern(Color.GREEN, Color.WHITE,

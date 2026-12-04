@@ -209,30 +209,24 @@ C2_JAM_TIMEOUT_MS = 1500
 C2_JAM_EXTRA_MM = 25       # (was 15) drives this much FURTHER than where it backed
                            # up from, to push the lever further in
 # Before the jam (the second push), turn this many degrees right of the
-# challenge 2 heading. Was 0: the lever didn't go all the way in
-# (taskC-runs-3, run 2), and the team saw it needed about 10 degrees more.
-C2_JAM_TURN = 10
-# A THIRD push, after the jam: back up the same way, raise the arm this much
-# higher than C2_ARM_HEIGHT, and drive in fast again, then press.
-# In taskC-runs-5 nothing ever pushed back: the arm touches the lever about
-# 6-8 cm into the first push, then slides past it, and every press after
-# that moves freely. So the third push raises the lift more, to hit the
-# lever with the bottom plate of the lift instead of the arm.
-# Was 50 (arm at 850). 0 = no third push.
-# 150 (arm at 950) hit the lever in 3 of 4 runs (taskC-runs-6), but in
-# run 3 it grazed the lever and went over the top. So a little lower.
-#   JAM line load under about 180?  It missed the lever.
-C2_THIRD_PUSH_RAISE = 125
-
-# Retry if the lever wasn't hit. A fast push that HITS the lever shows a
-# drive motor load of about 240-310 on its JAM line; one that misses shows
-# about 90-110 (taskC-runs-6). If neither the jam nor the third push got
-# above C2_HIT_LOAD, it backs up and jams again at C2_ARM_HEIGHT, going
-# C2_RETRY_EXTRA_MM further in each time, up to C2_RETRIES times.
-# (It can tell "hit" from "missed", but not "pushed all the way" from
-# "grazed over the top" - both of those feel like a hit.)
-C2_HIT_LOAD = 180
-C2_RETRIES = 2
+# challenge 2 heading. Was 0, then 10 - but at 10 the jam swung right past
+# the lever and missed it (taskC-runs-8, run 1: the first push had hit the
+# LEFT side of the lever). So half that.
+C2_JAM_TURN = 5
+# The arm height for every fast push after the first one: the jam and the
+# extra pushes below. In taskC-runs-8 the pushes with the arm a little
+# higher (925 - more in line with the base of the lift arm) pushed the
+# lever in best. Was: jam at 800, third push at 925, retries at 800.
+#   Going over the top of the lever?  smaller (900).
+C2_FAST_PUSH_HEIGHT = 925
+# After the jam, this many MORE fast pushes - every run - each one going
+# C2_RETRY_EXTRA_MM further in than the last. The robot can't feel whether
+# the lever is all the way in: the motor loads look the same for a good
+# push, a half push and a miss (taskC-runs-8). In run 3 the last push is
+# what got the lever most of the way in. Each one takes about 3 seconds.
+# Was 2 - the team took both out to save time. 0 = just the first push
+# and the jam.
+C2_EXTRA_PUSHES = 0
 C2_RETRY_EXTRA_MM = 15
 # The edge on the 340 mm drive must be seen at least this far in. It was
 # seen at 285-311 mm; once at 253, which stopped the robot 35 mm short, so
@@ -263,10 +257,18 @@ HOME_BACK_OUT_MM = 50
 # the seed bomb (taskC-runs-3, run 2). Then 25 - in runs 1 and 4 of
 # taskC-runs-6 the first back-up home hit a model on the robot's right and
 # got twisted 40 degrees, so a bit more again.
-HOME_TURN_1 = 32
-HOME_BACK_1_MM = 500      # was 600
+HOME_TURN_1 = 38   # was 32: run 6 of taskC-runs-8 got hung up on the model
+                   # on the robot's right side on this back-up (twisted 160)
+HOME_BACK_1_MM = 350      # was 600, then 500 - still backing way too far
+                          # before the last turn (taskC-runs-10)
 HOME_TURN_2 = -100        # degrees (negative = left). Was -90 (taskC-runs-4)
-HOME_BACK_2_MM = 600
+# The last back-up, into the left home area. Was 600, then 700 - but the
+# bigger first turn (38) used most of that up, so it still ended about
+# where 600 did (taskC-runs-9). 10 cm more again, to end deeper in home.
+HOME_BACK_2_MM = 800
+# The speed for that last back-up (mm/s). Was 200 - now as fast as the
+# robot goes (it can't really reach 1000, so the motors just run flat out).
+HOME_BACK_2_SPEED = 1000
 
 # --- Task Q's two levers, done between challenge 1 and challenge 2 ---
 # Task Q's seeds don't score, so its two levers (lever up, lever down) are
@@ -545,12 +547,15 @@ async def turn(name, degrees):
     headings.check(name, target)
 
 
-async def drive(name, distance):
+async def drive(name, distance, speed=200):
     """A drive worth logging (prints the lines the sensors cross). With
-    USE_GYRO on, it steers toward the heading the whole way."""
+    USE_GYRO on, it steers toward the heading the whole way, at `speed`."""
     if USE_GYRO:
-        # Steer toward the heading the last turn aimed at.
-        await headings.drive_on_heading(name, path["target"], distance, 200)
+        # Steer toward the heading the last turn aimed at - the last 120 mm
+        # too, so set robot.settings to the same speed.
+        robot.settings(straight_speed=speed)
+        await headings.drive_on_heading(name, path["target"], distance, speed)
+        robot.settings(straight_speed=200)
     else:
         await straight_and_watch(name, distance)
 
@@ -754,40 +759,27 @@ async def run_after_pattern():
     await lift_to_height(C2_ARM_HEIGHT)
     await robot.straight(C2_PUSH_MM)
     await press_forward(C2_PRESS_MM, C2_PRESS_MS, C2_PRESS_SPEED)
-    best_hit = 0   # the hardest any fast push hit the lever
     if C2_JAM:
-        # Back up, then drive back in FAST to hit the lever and jam it in,
-        # then keep pressing.
-        await robot.straight(-C2_JAM_BACK_MM)
+        # Back up while raising the arm to the push height, turn a little
+        # right, then drive back in FAST to hit the lever, and keep pressing.
+        await multitask(
+            robot.straight(-C2_JAM_BACK_MM),
+            lift_to_height(C2_FAST_PUSH_HEIGHT),
+        )
         if C2_JAM_TURN:
             await headings.turn_to(GYRO_HEADINGS["C2"] + C2_JAM_TURN)
             headings.check("C2_jam", GYRO_HEADINGS["C2"] + C2_JAM_TURN)
-        best_hit = max(best_hit, await jam_in("jam"))
+        await jam_in("jam")
         await press_forward(C2_PRESS_MM, C2_PRESS_MS, C2_PRESS_SPEED)
 
-    if C2_THIRD_PUSH_RAISE:
-        # Third push: back up while raising the arm a little, then drive in
-        # fast again and keep pressing.
-        print("third push - arm at", C2_ARM_HEIGHT + C2_THIRD_PUSH_RAISE)
-        await multitask(
-            robot.straight(-C2_JAM_BACK_MM),
-            lift_to_height(C2_ARM_HEIGHT + C2_THIRD_PUSH_RAISE),
-        )
-        best_hit = max(best_hit, await jam_in("third"))
-        await press_forward(C2_PRESS_MM, C2_PRESS_MS, C2_PRESS_SPEED)
-
-    # Retry while no fast push has hit the lever.
-    retry = 0
-    while C2_JAM and best_hit < C2_HIT_LOAD and retry < C2_RETRIES:
-        retry += 1
-        print("lever not hit - retry", retry)
-        await multitask(
-            robot.straight(-C2_JAM_BACK_MM),
-            lift_to_height(C2_ARM_HEIGHT),
-        )
-        best_hit = max(best_hit, await jam_in(
-            "retry" + str(retry), C2_JAM_EXTRA_MM + C2_RETRY_EXTRA_MM * retry))
-        await press_forward(C2_PRESS_MM, C2_PRESS_MS, C2_PRESS_SPEED)
+        # The extra pushes: same arm height and angle, a bit further in
+        # each time.
+        for push in range(1, C2_EXTRA_PUSHES + 1):
+            print("extra push", push, "- arm at", C2_FAST_PUSH_HEIGHT)
+            await robot.straight(-C2_JAM_BACK_MM)
+            await jam_in("push" + str(push),
+                         C2_JAM_EXTRA_MM + C2_RETRY_EXTRA_MM * push)
+            await press_forward(C2_PRESS_MM, C2_PRESS_MS, C2_PRESS_SPEED)
 
     if GO_HOME:
         await go_home()
@@ -807,7 +799,7 @@ async def go_home():
     await turn("home_turn1", HOME_TURN_1)
     await drive("home_back1", -HOME_BACK_1_MM)
     await turn("home_turn2", HOME_TURN_2)
-    await drive("home_back2", -HOME_BACK_2_MM)
+    await drive("home_back2", -HOME_BACK_2_MM, HOME_BACK_2_SPEED)
     position.update()
     print_csv("POS", "home", one_decimal(position.x), one_decimal(position.y),
               one_decimal(headings.heading()))

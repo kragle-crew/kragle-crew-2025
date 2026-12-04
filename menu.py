@@ -9,7 +9,7 @@ from tasks.diagnostic import record_a, record_b, record_c, record_d, record_e
 from pybricks.tools import wait, StopWatch
 from pybricks.parameters import Button
 
-# A, B, C, D, E = the runs (E = lifting the tree).
+# A, B, C, D = the runs (D = seed bomb + tree). E = Task C, a little faster.
 # Ad, Bd, Cd, Dd, Ed = the same runs with the diagnostic recorder (logs the
 # sensors). The hub can only show one letter, so a "d" option shows its
 # letter BLINKING.
