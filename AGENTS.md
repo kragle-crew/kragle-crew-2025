@@ -24,6 +24,7 @@ pushing, and keep changes easy for students to read.
   commented out).
 - `tasks/taskA.py` … `taskE.py` — the mission runs, one each, as `async def task()`
   (menu A–E).
+- `tasks/taskX.py` — menu X: reset the lift and lift it to where Task A ends (ready for B).
 - `tasks/tree.py` — the tree (Task D uses it after the seed bomb); not on the menu.
 - `tasks/diagnostic.py` — the recorder; menu Ad–Ed run A–E with it (`record_a` …).
 - `utilities/` — shared helpers such as `lift.py` (`reset_lift`, `lift_to_height`).

@@ -4,19 +4,21 @@ from tasks.taskB import task as b
 from tasks.taskC import task as c
 from tasks.taskD import task as d
 from tasks.taskE import task as e
+from tasks.taskX import task as x
 from tasks.diagnostic import record_a, record_b, record_c, record_d, record_e
 
 from pybricks.tools import wait, StopWatch
 from pybricks.parameters import Button
 
 # A, B, C, D = the runs (D = seed bomb + tree). E = Task C, a little faster.
+# X = reset the lift and lift it to where Task A ends (ready for Task B).
 # Ad, Bd, Cd, Dd, Ed = the same runs with the diagnostic recorder (logs the
 # sensors). The hub can only show one letter, so a "d" option shows its
 # letter BLINKING.
-menu_options = {"A": a, "B": b, "C": c, "D": d, "E": e,
+menu_options = {"A": a, "B": b, "C": c, "D": d, "E": e, "X": x,
                 "Ad": record_a, "Bd": record_b, "Cd": record_c, "Dd": record_d,
                 "Ed": record_e}
-menu_option_keys = ["A", "B", "C", "D", "E", "Ad", "Bd", "Cd", "Dd", "Ed"]
+menu_option_keys = ["A", "B", "C", "D", "E", "X", "Ad", "Bd", "Cd", "Dd", "Ed"]
 
 BLINK_MS = 300   # how fast a "d" option blinks
 

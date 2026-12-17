@@ -1,0 +1,68 @@
+Searching for not bob...
+init complete
+starting up
+battery voltage 8256mV
+battery current 146mA
+hub info {'program_start_type': 3, 'host_connected_ble': True, 'name': 'not bob', 'reset_reason': 0}
+entering menu loop
+presenting menu
+Starting menu
+menu options: ['A', 'B', 'C', 'D', 'E', 'Ad', 'Bd', 'Cd', 'Dd', 'Ed']
+beginning menu loop
+current menu selection: A
+waiting for button press
+button pressed: {Button.RIGHT}. waiting for release
+buttons released
+navigating 1
+current menu selection: B
+waiting for button press
+button pressed: {Button.CENTER}. waiting for release
+buttons released
+B chosen
+selected B. Running function
+battery voltage 8251mV
+START,WHITE,YELLOW,True
+looking for pattern [Color.GREEN, Color.WHITE]
+seeing color Color.WHITE
+seeing color Color.GREEN
+seeing color Color.WHITE
+pattern found!
+PATTERN,145,5
+AIM,-10.5,-0.3,-10.1
+DRIVE,2_drive,-10.1,-7.6,-10.6,-10.5,3.8,174
+LINES,2_drive,R,0:WHITE 160:BLUE 168:WHITE 175:YELLOW 185:WHITE 264:YELLOW 274:WHITE 276:YELLOW 282:RED 298:WHITE 316:YELLOW 333:WHITE 353:RED 376:WHITE 386:RED 391:YELLOW 396:WHITE 404:YELLOW 407:GREEN 416:WHITE 429:GREEN 463:BLUE 476:WHITE
+LINES,2_drive,L,0:WHITE 31:BLUE 35:WHITE 77:YELLOW 120:WHITE 123:YELLOW 144:WHITE 147:YELLOW 155:WHITE 159:YELLOW 168:WHITE 190:YELLOW 297:RED 303:WHITE 310:GREEN 321:YELLOW 332:WHITE 354:BLUE 368:WHITE 384:BLUE 388:WHITE 399:GREEN 412:WHITE 429:GREEN 450:YELLOW 465:GREEN
+POS,2_drive,-85.1,475.3,-7.6
+AIM,42.5,-7.6,42.8
+DRIVE,4_drive,42.8,43.5,42.4,42.5,2.9,94
+LINES,4_drive,R,0:WHITE 6:GREEN 118:WHITE 126:BLUE 132:WHITE 141:BLUE 144:WHITE 159:BLUE 179:WHITE 214:YELLOW 232:GREEN 232:YELLOW
+LINES,4_drive,L,0:GREEN 1:YELLOW 1:GREEN 2:YELLOW 5:WHITE 6:YELLOW 39:GREEN 45:WHITE 77:GREEN 103:YELLOW 106:GREEN 177:YELLOW 204:GREEN 206:YELLOW 213:RED
+POS,4_drive,71.9,646.1,43.5
+AIM,42.5,43.5,43.5
+LIFT,6_lift,1200
+lifting to height: 1200
+DRIVE,7_drive,43.5,44.0,43.5,42.5,2.4,42
+LINES,7_drive,R,0:YELLOW 0:GREEN 0:YELLOW 0:GREEN 0:YELLOW 0:GREEN 0:YELLOW 0:GREEN 0:YELLOW 20:WHITE 54:BLUE 54:WHITE 55:BLUE 74:WHITE
+LINES,7_drive,L,0:RED 22:YELLOW 27:GREEN 31:YELLOW 46:GREEN 47:YELLOW 58:GREEN
+POS,7_drive,3.6,574.4,44.1
+DRIVE,8_drive,44.1,41.0,43.7,42.5,2.1,156
+LINES,8_drive,R,0:WHITE 6:BLUE 26:GREEN 50:WHITE 51:YELLOW 54:GREEN 130:WHITE 142:BLUE 149:WHITE 149:BLUE 150:WHITE 150:BLUE
+LINES,8_drive,L,0:GREEN 30:YELLOW 36:GREEN 65:WHITE 103:YELLOW 124:WHITE 142:YELLOW 146:GREEN
+POS,8_drive,-98.0,464.1,41.0
+GOTO,9_home,-98.0,464.1,0,-151,-9.1,-623
+button pressed. stopping lift
+moving to zero
+AIM,-9.1,41.0,-9.3
+lift at zero
+DRIVE,9_home,-9.3,-10.4,-8.8,-9.1,2.7,175
+LINES,9_home,R,0:BLUE 18:WHITE 46:GREEN 61:YELLOW 92:GREEN 101:WHITE 219:YELLOW 270:WHITE 310:YELLOW 324:WHITE 342:GREEN 352:BLUE 358:WHITE 501:YELLOW 547:WHITE 570:RED 579:WHITE
+LINES,9_home,L,0:BLUE 6:WHITE 32:RED 48:YELLOW 56:GREEN 59:YELLOW 69:GREEN 71:WHITE 141:BLUE 153:GREEN 200:WHITE 205:RED 210:YELLOW 321:RED 326:WHITE 335:YELLOW 377:WHITE 465:RED 470:WHITE 490:BLUE 494:WHITE 597:YELLOW 608:GREEN
+POS,9_home,-3.4,-150.5,-10.3
+completed B
+presenting menu
+Starting menu
+menu options: ['A', 'B', 'C', 'D', 'E', 'Ad', 'Bd', 'Cd', 'Dd', 'Ed']
+beginning menu loop
+current menu selection: B
+waiting for button press
+button pressed: {Button.CENTER}. waiting for release
