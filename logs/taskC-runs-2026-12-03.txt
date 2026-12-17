@@ -1,0 +1,14 @@
+Searching for not bob...
+init complete
+starting up
+battery voltage 8090mV
+battery current 156mA
+hub info {'program_start_type': 3, 'host_connected_ble': True, 'name': 'not bob', 'reset_reason': 0}
+entering menu loop
+presenting menu
+Starting menu
+menu options: ['A', 'B', 'C', 'D', 'E', 'Ad', 'Bd', 'Cd', 'Dd', 'Ed']
+beginning menu loop
+current menu selection: A
+waiting for button press
+button pressed: {Button.CENTER}. waiting for release

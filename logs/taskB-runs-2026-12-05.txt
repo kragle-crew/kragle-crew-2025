@@ -1,0 +1,107 @@
+Searching for not bob...
+init complete
+starting up
+battery voltage 8285mV
+battery current 156mA
+hub info {'program_start_type': 3, 'host_connected_ble': True, 'name': 'not bob', 'reset_reason': 0}
+entering menu loop
+presenting menu
+Starting menu
+menu options: ['A', 'B', 'C', 'D', 'E', 'Ad', 'Bd', 'Cd', 'Dd', 'Ed']
+beginning menu loop
+current menu selection: A
+waiting for button press
+button pressed: {Button.RIGHT}. waiting for release
+buttons released
+navigating 1
+current menu selection: B
+waiting for button press
+button pressed: {Button.CENTER}. waiting for release
+buttons released
+B chosen
+selected B. Running function
+battery voltage 8278mV
+START,WHITE,YELLOW,True
+looking for pattern [Color.GREEN, Color.WHITE]
+seeing color Color.WHITE
+seeing color Color.GREEN
+seeing color Color.WHITE
+pattern found!
+PATTERN,147,5
+AIM,-10.5,-0.4,-10.2
+DRIVE,2_drive,-10.2,-7.6,-10.6,-10.5,3.0,113
+LINES,2_drive,R,0:WHITE 155:BLUE 167:WHITE 176:YELLOW 185:WHITE 262:YELLOW 274:WHITE 277:YELLOW 282:RED 297:WHITE 317:YELLOW 336:WHITE 361:RED 376:WHITE 406:GREEN 415:YELLOW 439:GREEN 444:WHITE 452:YELLOW 454:WHITE 465:BLUE 473:WHITE
+LINES,2_drive,L,0:WHITE 27:BLUE 32:WHITE 77:YELLOW 90:WHITE 108:RED 111:WHITE 130:YELLOW 167:WHITE 182:YELLOW 297:RED 304:WHITE 313:GREEN 329:YELLOW 339:GREEN 350:WHITE 353:BLUE 366:WHITE 431:GREEN 439:YELLOW 456:RED 464:WHITE 470:BLUE 481:WHITE
+POS,2_drive,-86.0,476.2,-7.6
+AIM,42.5,-7.6,43.0
+DRIVE,4_drive,43.0,38.1,42.9,42.5,4.5,191
+LINES,4_drive,R,0:WHITE 9:GREEN 16:YELLOW 18:WHITE 25:GREEN 39:YELLOW 43:GREEN 92:YELLOW 94:GREEN 120:BLUE 137:WHITE
+LINES,4_drive,L,0:YELLOW 0:WHITE 0:YELLOW 0:WHITE 12:YELLOW 42:GREEN 47:WHITE 68:GREEN 75:WHITE 81:GREEN 106:YELLOW 120:GREEN 139:YELLOW 142:GREEN
+POS,4_drive,63.9,647.6,38.1
+AIM,42.5,38.1,42.7
+LIFT,6_lift,1200
+lifting to height: 1200
+Run stopped with a button
+completed B
+presenting menu
+Starting menu
+menu options: ['A', 'B', 'C', 'D', 'E', 'Ad', 'Bd', 'Cd', 'Dd', 'Ed']
+beginning menu loop
+current menu selection: B
+waiting for button press
+button pressed: {Button.RIGHT}. waiting for release
+buttons released
+navigating 1
+current menu selection: C
+waiting for button press
+button pressed: {Button.RIGHT}. waiting for release
+buttons released
+navigating 1
+current menu selection: D
+waiting for button press
+button pressed: {Button.RIGHT}. waiting for release
+buttons released
+navigating 1
+current menu selection: E
+waiting for button press
+button pressed: {Button.RIGHT}. waiting for release
+buttons released
+navigating 1
+current menu selection: Ad
+waiting for button press
+button pressed: {Button.RIGHT}. waiting for release
+buttons released
+navigating 1
+current menu selection: Bd
+waiting for button press
+button pressed: {Button.LEFT}. waiting for release
+buttons released
+navigating -1
+current menu selection: Ad
+waiting for button press
+button pressed: {Button.LEFT}. waiting for release
+buttons released
+navigating -1
+current menu selection: E
+waiting for button press
+button pressed: {Button.LEFT}. waiting for release
+buttons released
+navigating -1
+current menu selection: D
+waiting for button press
+button pressed: {Button.LEFT}. waiting for release
+buttons released
+navigating -1
+current menu selection: C
+waiting for button press
+button pressed: {Button.LEFT}. waiting for release
+buttons released
+navigating -1
+current menu selection: B
+waiting for button press
+button pressed: {Button.LEFT}. waiting for release
+buttons released
+navigating -1
+current menu selection: A
+waiting for button press
+button pressed: {Button.CENTER}. waiting for release
